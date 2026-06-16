@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes App</title>
+    <style>
+        .edit-btn {
+            margin-left: 10px;
+        }
+        .hapus-btn {
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Notes App</h1>
+
+    <input type="text" id="catatan" placeholder="Masukan catatan">
+    <button onclick="tambahCatatan()">Tambah Catatan</button>
+
+    <input type="text" 
+                id="cariCatatan" 
+                placeholder="Cari catatan" 
+                oninput="tampilkanCatatan()">
+    <ul id="daftarCatatan"></ul>
+
+    <script>
+        let semuaCatatan = JSON.parse(localStorage.getItem("catatan")) || [];
+        function tambahCatatan() {
+         let catatan = document.getElementById("catatan").value;
+         if (catatan.trim() === "") {
+            alert("catatan tidak boleh kosong");
+            return;
+         }   
+         semuaCatatan.push(catatan);
+         localStorage.setItem(
+            "catatan", JSON.stringify(semuaCatatan)
+         );
+         tampilkanCatatan();
+         document.getElementById("catatan").value = "";
+         document.getElementById("catatan").focus();
+        }
+        function tampilkanCatatan() {
+            let daftarCatatan = document.getElementById("daftarCatatan");
+            daftarCatatan.innerHTML = "";
+            let kataKunci = document.getElementById("cariCatatan").value.toLowerCase();
+            semuaCatatan.filter(catatan =>
+            catatan.toLowerCase().includes(kataKunci))
+            .forEach(catatan => {
+                let li = document.createElement("li");
+                li.textContent = catatan;
+
+                let tombolEdit = document.createElement("button");
+                tombolEdit.textContent = "Edit";
+                tombolEdit.className = "edit-btn"
+                tombolEdit.onclick = function() {
+                    let catatanBaru = prompt("Edit catatan:", catatan);
+                    if (catatanBaru === null) {
+                        return;
+                    }
+                    if (catatanBaru.trim() === "") {
+                        alert("Catatan tidak boleh kosong");
+                        return;
+                    }
+                    let index = semuaCatatan.indexOf(catatan);
+                    semuaCatatan[index] = catatanBaru;
+                    localStorage.setItem("catatan", JSON.stringify(semuaCatatan));
+                    tampilkanCatatan();
+                };
+
+                let tombolHapus = document.createElement("button");
+                tombolHapus.textContent = "Hapus";
+                tombolHapus.className = "hapus-btn"
+                tombolHapus.onclick = function() {
+                    let index = semuaCatatan.indexOf(catatan);
+                    semuaCatatan.splice(index, 1);
+                    localStorage.setItem("catatan", JSON.stringify(semuaCatatan));
+
+                    tampilkanCatatan();
+                };
+                li.appendChild(tombolEdit);
+                li.appendChild(tombolHapus);
+                daftarCatatan.appendChild(li);
+            });
+        }
+        tampilkanCatatan();
+    </script>
+</body>
+</html>
